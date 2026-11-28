@@ -1,0 +1,12 @@
+# Reflex build output — excluded from submission
+.web/
+.states/
+
+# Virtual environment — excluded from submission
+venv/
+.venv/
+
+__pycache__/
+*.py[cod]
+assets/external/
+*.db

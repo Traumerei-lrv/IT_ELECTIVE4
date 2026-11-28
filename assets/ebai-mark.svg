@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Ebai Logo Mark">
+  <defs>
+    <clipPath id="ebai-outer-clip">
+      <rect x="4" y="4" width="120" height="120" rx="28" />
+    </clipPath>
+    <clipPath id="ebai-mid-clip">
+      <rect x="12" y="12" width="104" height="104" rx="21" />
+    </clipPath>
+    <linearGradient id="ebai-core-grad" x1="17" y1="17" x2="111" y2="111" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#008FFF" />
+      <stop offset="100%" stop-color="#0077E0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer architectural 4-quadrant Radix Blue frame -->
+  <g clip-path="url(#ebai-outer-clip)">
+    <rect x="0" y="0" width="64" height="64" fill="#0D9CFF" />
+    <rect x="64" y="0" width="64" height="64" fill="#066AC4" />
+    <rect x="0" y="64" width="64" height="64" fill="#0873D4" />
+    <rect x="64" y="64" width="64" height="64" fill="#064A94" />
+  </g>
+
+  <!-- Inner stepped bezel -->
+  <g clip-path="url(#ebai-mid-clip)">
+    <rect x="0" y="0" width="64" height="64" fill="#088FF8" />
+    <rect x="64" y="0" width="64" height="64" fill="#0774D4" />
+    <rect x="0" y="64" width="64" height="64" fill="#077AE0" />
+    <rect x="64" y="64" width="64" height="64" fill="#0560B8" />
+  </g>
+
+  <!-- Core vibrant Radix Blue field -->
+  <rect x="17" y="17" width="94" height="94" rx="16.5" fill="url(#ebai-core-grad)" />
+
+  <!-- Stylized warehouse shelving-rack "E" -->
+  <g fill="#FFFFFF">
+    <!-- Left vertical racking upright -->
+    <rect x="34" y="31" width="12.5" height="66" rx="1.2" />
+    <!-- Top heavy shelf beam -->
+    <rect x="34" y="31" width="60" height="12.5" rx="1.2" />
+    <!-- Middle shelf plank -->
+    <rect x="34" y="63.5" width="60" height="6" rx="1" />
+    <!-- Bottom heavy shelf beam -->
+    <rect x="34" y="84.5" width="60" height="12.5" rx="1.2" />
+    <!-- Stocked parcel sitting on middle shelf (with true negative-space tape notch) -->
+    <path d="M 77.7 46.5 H 82.25 V 52 H 86.25 V 46.5 H 90.8 Q 92 46.5 92 47.7 V 59.8 Q 92 61 90.8 61 H 77.7 Q 76.5 61 76.5 59.8 V 47.7 Q 76.5 46.5 77.7 46.5 Z" />
+  </g>
+</svg>
