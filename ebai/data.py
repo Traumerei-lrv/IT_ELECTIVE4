@@ -14,6 +14,14 @@ from .models import Order, Product, STATUS_AUTO, apply_status
 
 DB_PATH = Path(os.environ.get("EBAI_DB_PATH", Path(__file__).resolve().parent.parent / "ebai.db"))
 
+SEEDED_IMAGES: dict[str, str] = {
+    "Wireless Mouse": "/products/wireless-mouse.jpg",
+    "Mechanical Keyboard": "/products/mechanical-keyboard.jpg",
+    "27in Monitor": "/products/monitor-27in.jpg",
+    "USB-C Hub": "/products/usbc-hub.jpg",
+    "Laptop Stand": "/products/laptop-stand.jpg",
+}
+
 
 @contextmanager
 def _connection() -> Iterator[sqlite3.Connection]:
@@ -41,7 +49,8 @@ def _product(row: sqlite3.Row) -> Product:
     return apply_status(Product(
         id=row["id"], name=row["name"], category=row["category"],
         price=row["price_cents"] / 100, stock=row["stock"],
-        archived=bool(row["archived"]), manual_status=row["manual_status"],
+        archived=bool(row["archived"]), image_url=row["image_url"],
+        manual_status=row["manual_status"],
     ))
 
 
@@ -64,6 +73,7 @@ def _initialize() -> None:
                 price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
                 stock INTEGER NOT NULL CHECK (stock >= 0),
                 archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+                image_url TEXT NOT NULL DEFAULT '',
                 manual_status TEXT NOT NULL DEFAULT 'Auto'
             );
             CREATE TABLE IF NOT EXISTS orders (
@@ -89,6 +99,15 @@ def _initialize() -> None:
         """)
         connection.execute("BEGIN IMMEDIATE")
         with connection:
+            columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(products)").fetchall()
+            }
+            if "image_url" not in columns:
+                connection.execute(
+                    "ALTER TABLE products ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"
+                )
+
             seeded = connection.execute(
                 "SELECT 1 FROM app_meta WHERE key = 'seeded'"
             ).fetchone()
@@ -101,13 +120,18 @@ def _initialize() -> None:
                     ("Laptop Stand", "Furniture", 95075, 30),
                 ]
                 connection.executemany(
-                    "INSERT INTO products (name, category, price_cents, stock, manual_status) "
-                    "VALUES (?, ?, ?, ?, ?)",
-                    [(name, category, price, stock, STATUS_AUTO)
+                    "INSERT INTO products (name, category, price_cents, stock, image_url, manual_status) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    [(name, category, price, stock, SEEDED_IMAGES.get(name, ""), STATUS_AUTO)
                      for name, category, price, stock in starting],
                 )
                 connection.execute(
                     "INSERT INTO app_meta (key, value) VALUES ('seeded', 'yes')"
+                )
+            else:
+                connection.executemany(
+                    "UPDATE products SET image_url = ? WHERE name = ? AND image_url = ''",
+                    [(img, name) for name, img in SEEDED_IMAGES.items()],
                 )
 
 
@@ -132,14 +156,14 @@ def get_product(product_id: int) -> Product | None:
 
 def add_product(
     name: str, category: str, price: float, stock: int,
-    manual_status: str = STATUS_AUTO,
+    manual_status: str = STATUS_AUTO, image_url: str = "",
 ) -> Product:
     with _connection() as connection:
         with connection:
             cursor = connection.execute(
-                "INSERT INTO products (name, category, price_cents, stock, manual_status) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (name, category, _cents(price), stock, manual_status),
+                "INSERT INTO products (name, category, price_cents, stock, image_url, manual_status) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (name, category, _cents(price), stock, image_url, manual_status),
             )
             row = connection.execute(
                 "SELECT * FROM products WHERE id = ?", (cursor.lastrowid,)
@@ -149,14 +173,14 @@ def add_product(
 
 def update_product(
     product_id: int, name: str, category: str, price: float,
-    stock: int, manual_status: str,
+    stock: int, manual_status: str, image_url: str = "",
 ) -> bool:
     with _connection() as connection:
         with connection:
             cursor = connection.execute(
                 "UPDATE products SET name = ?, category = ?, price_cents = ?, "
-                "stock = ?, manual_status = ? WHERE id = ?",
-                (name, category, _cents(price), stock, manual_status, product_id),
+                "stock = ?, image_url = ?, manual_status = ? WHERE id = ?",
+                (name, category, _cents(price), stock, image_url, manual_status, product_id),
             )
             return cursor.rowcount > 0
 

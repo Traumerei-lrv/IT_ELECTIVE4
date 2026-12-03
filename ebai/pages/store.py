@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
-from ..components.common import status_badge
+from ..components.common import product_image, status_badge
 from ..components.navbar import page_shell
 from ..models import Product
 from ..state.cart import CartState
@@ -14,12 +14,21 @@ def product_card(product: Product) -> rx.Component:
     """One storefront tile."""
     return rx.card(
         rx.vstack(
+            product_image(
+                product.image_url,
+                product.name,
+                width="100%",
+                height="180px",
+                radius="10px",
+                icon_size=36,
+            ),
             rx.hstack(
                 rx.text(product.name, weight="bold", size="3"),
                 rx.spacer(),
                 status_badge(product),
                 width="100%",
                 align="start",
+                padding_top="0.25rem",
             ),
             rx.text(product.category, size="1", color_scheme="gray"),
             rx.divider(),
@@ -46,6 +55,7 @@ def product_card(product: Product) -> rx.Component:
             width="100%",
             align="start",
         ),
+        size="1",
         width="100%",
     )
 
@@ -86,20 +96,11 @@ def store_page() -> rx.Component:
             wrap="wrap",
         ),
         rx.cond(
-            CartState.last_order_summary != "",
-            rx.callout(
-                CartState.last_order_summary,
-                icon="circle_check",
-                color_scheme="green",
-                width="100%",
-            ),
-        ),
-        rx.cond(
             CartState.catalogue.length() > 0,
             rx.grid(
                 rx.foreach(CartState.catalogue, product_card),
-                columns=rx.breakpoints(initial="1", sm="2", lg="3"),
-                spacing="3",
+                columns=rx.breakpoints(initial="1", sm="2", md="3", lg="4", xl="5"),
+                spacing="2",
                 width="100%",
             ),
             rx.center(
@@ -116,4 +117,7 @@ def store_page() -> rx.Component:
                 width="100%",
             ),
         ),
+        max_width="100%",
+        padding="0.875rem 1rem",
+        spacing="3",
     )

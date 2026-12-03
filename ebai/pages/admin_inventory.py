@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
-from ..components.common import stat_card, status_badge
+from ..components.common import product_image, stat_card, status_badge
 from ..components.navbar import page_shell
 from ..models import STATUS_AUTO, STATUS_LOW, STATUS_OPTIONS, STATUS_OVER, Product
 from ..state.inventory import InventoryState
@@ -76,6 +76,71 @@ def item_form() -> rx.Component:
                     size="1",
                     color_scheme="gray",
                 ),
+                rx.text("Product Photo (Optional)", size="2", weight="medium"),
+                rx.hstack(
+                    product_image(
+                        InventoryState.form_image,
+                        "Preview",
+                        width="72px",
+                        height="72px",
+                        radius="10px",
+                        icon_size=24,
+                    ),
+                    rx.vstack(
+                        rx.upload(
+                            rx.hstack(
+                                rx.icon("upload", size=15, color="var(--accent-10)"),
+                                rx.text(
+                                    "Click or drop photo (PNG, JPG, WebP)",
+                                    size="2",
+                                    color="var(--gray-11)",
+                                ),
+                                align="center",
+                                justify="center",
+                                spacing="2",
+                                width="100%",
+                            ),
+                            id="product_photo",
+                            accept={
+                                "image/png": [".png"],
+                                "image/jpeg": [".jpg", ".jpeg"],
+                                "image/webp": [".webp"],
+                                "image/gif": [".gif"],
+                            },
+                            max_files=1,
+                            multiple=False,
+                            on_drop=InventoryState.handle_photo_upload(
+                                rx.upload_files(upload_id="product_photo")
+                            ),
+                            border="1px dashed var(--accent-7)",
+                            border_radius="8px",
+                            padding="0.7rem 0.9rem",
+                            width="100%",
+                            cursor="pointer",
+                            background="var(--accent-2)",
+                            _hover={"background": "var(--accent-3)"},
+                        ),
+                        rx.cond(
+                            InventoryState.form_image != "",
+                            rx.button(
+                                rx.icon("x", size=13),
+                                "Remove photo",
+                                on_click=InventoryState.clear_photo,
+                                size="1",
+                                variant="ghost",
+                                color_scheme="red",
+                                type="button",
+                            ),
+                        ),
+                        spacing="2",
+                        align="start",
+                        flex="1",
+                        width="100%",
+                    ),
+                    spacing="3",
+                    align="center",
+                    width="100%",
+                ),
                 rx.cond(
                     InventoryState.form_error != "",
                     rx.callout(
@@ -111,14 +176,26 @@ def product_row(product: Product) -> rx.Component:
     """One row of the inventory table."""
     return rx.table.row(
         rx.table.cell(
-            rx.vstack(
-                rx.text(product.name, weight="medium"),
-                rx.cond(
-                    product.archived,
-                    rx.badge("Archived", color_scheme="gray", variant="surface"),
+            rx.hstack(
+                product_image(
+                    product.image_url,
+                    product.name,
+                    width="44px",
+                    height="44px",
+                    radius="8px",
+                    icon_size=18,
                 ),
-                spacing="1",
-                align="start",
+                rx.vstack(
+                    rx.text(product.name, weight="medium"),
+                    rx.cond(
+                        product.archived,
+                        rx.badge("Archived", color_scheme="gray", variant="surface"),
+                    ),
+                    spacing="1",
+                    align="start",
+                ),
+                align="center",
+                spacing="3",
             )
         ),
         rx.table.cell(rx.text(product.category, size="2", color_scheme="gray")),

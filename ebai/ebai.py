@@ -7,6 +7,7 @@ import reflex as rx
 from .pages.admin_inventory import admin_inventory_page
 from .pages.admin_orders import admin_orders_page
 from .pages.cart import cart_page
+from .pages.landing import landing_page
 from .pages.login import login_page
 from .pages.store import store_page
 from .state.auth import AuthState
@@ -16,10 +17,15 @@ from .state.inventory import InventoryState
 # Theme is configured via RadixThemesPlugin in rxconfig.py.
 app = rx.App()
 
-# Public route.
+# Public routes.
+app.add_page(
+    landing_page,
+    route="/",
+    title="Ebai - Inventory Management",
+)
 app.add_page(
     login_page,
-    route="/",
+    route="/login",
     title="Ebai - Sign in",
     on_load=AuthState.redirect_if_logged_in,
 )

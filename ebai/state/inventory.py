@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
+import uuid
 
 import reflex as rx
 
@@ -31,6 +33,7 @@ class InventoryState(AuthState):
     form_price: str = ""
     form_stock: str = ""
     form_status: str = STATUS_AUTO
+    form_image: str = ""
     form_error: str = ""
 
     @rx.var
@@ -87,8 +90,10 @@ class InventoryState(AuthState):
         self.form_price = ""
         self.form_stock = ""
         self.form_status = STATUS_AUTO
+        self.form_image = ""
         self.form_error = ""
         self.show_form = True
+        return rx.clear_selected_files("product_photo")
 
     @rx.event
     def open_edit_form(self, product_id: int):
@@ -102,14 +107,56 @@ class InventoryState(AuthState):
         self.form_price = f"{product.price:.2f}"
         self.form_stock = str(product.stock)
         self.form_status = product.manual_status
+        self.form_image = product.image_url
         self.form_error = ""
         self.show_form = True
+        return rx.clear_selected_files("product_photo")
 
     @rx.event
     def close_form(self):
         """Dismiss the form without saving."""
         self.show_form = False
         self.form_error = ""
+        return rx.clear_selected_files("product_photo")
+
+    @rx.event
+    async def handle_photo_upload(self, files: list[rx.UploadFile]):
+        """Validate and save an uploaded product photo into Reflex's upload dir."""
+        if not files:
+            return
+        file = files[0]
+        raw_name = file.filename or file.name or ""
+        ext = Path(raw_name).suffix.lower()
+        allowed = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+        if ext not in allowed:
+            return [
+                rx.clear_selected_files("product_photo"),
+                rx.toast.error("Please upload a PNG, JPG, WebP, or GIF image."),
+            ]
+
+        upload_data = await file.read()
+        if len(upload_data) > 5 * 1024 * 1024:
+            return [
+                rx.clear_selected_files("product_photo"),
+                rx.toast.error("Image must be 5 MB or smaller."),
+            ]
+
+        upload_dir = rx.get_upload_dir()
+        upload_dir.mkdir(parents=True, exist_ok=True)
+        stored_name = f"prod_{uuid.uuid4().hex[:12]}{ext}"
+        (upload_dir / stored_name).write_bytes(upload_data)
+
+        self.form_image = stored_name
+        return [
+            rx.clear_selected_files("product_photo"),
+            rx.toast.success("Product photo uploaded."),
+        ]
+
+    @rx.event
+    def clear_photo(self):
+        """Remove the currently attached product photo from the form."""
+        self.form_image = ""
+        return rx.clear_selected_files("product_photo")
 
     @rx.event
     def set_form_name(self, value: str):
@@ -172,6 +219,7 @@ class InventoryState(AuthState):
                 price,
                 stock,
                 self.form_status,
+                self.form_image,
             )
             toast = rx.toast.success(f"Updated {self.form_name.strip()}.")
         else:
@@ -181,6 +229,7 @@ class InventoryState(AuthState):
                 price,
                 stock,
                 self.form_status,
+                self.form_image,
             )
             toast = rx.toast.success(f"Added {self.form_name.strip()}.")
 

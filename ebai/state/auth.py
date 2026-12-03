@@ -84,6 +84,11 @@ class AuthState(rx.State):
         ]
 
     @rx.event
+    def submit_login(self, _form_data: dict[str, object]):
+        """Handle Enter-key or button form submission on the login page."""
+        return self.login()
+
+    @rx.event
     def logout(self):
         """Clear the session and return to the login screen."""
         self.username = ""
@@ -91,19 +96,19 @@ class AuthState(rx.State):
         self.error = ""
         self.form_username = ""
         self.form_password = ""
-        return [rx.toast.info("Signed out."), rx.redirect("/")]
+        return [rx.toast.info("Signed out."), rx.redirect("/login")]
 
     @rx.event
     def require_login(self):
         """on_load guard: send anonymous visitors to the login screen."""
         if not self.is_logged_in:
-            return rx.redirect("/")
+            return rx.redirect("/login")
 
     @rx.event
     def require_admin(self):
         """on_load guard for Admin-only routes."""
         if not self.is_logged_in:
-            return rx.redirect("/")
+            return rx.redirect("/login")
         if not self.is_admin:
             return [
                 rx.toast.error("Admins only."),
@@ -114,7 +119,7 @@ class AuthState(rx.State):
     def require_user(self):
         """on_load guard for the storefront."""
         if not self.is_logged_in:
-            return rx.redirect("/")
+            return rx.redirect("/login")
         if not self.is_user:
             return rx.redirect("/admin")
 

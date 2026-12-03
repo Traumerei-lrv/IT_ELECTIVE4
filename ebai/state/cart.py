@@ -14,7 +14,6 @@ class CartState(AuthState):
 
     catalogue: list[Product] = []
     cart: list[CartItem] = []
-    last_order_summary: str = ""
 
     @rx.var
     def cart_count(self) -> int:
@@ -56,6 +55,7 @@ class CartState(AuthState):
             item.name = product.name
             item.price = product.price
             item.available = product.stock
+            item.image_url = product.image_url
             if item.quantity > item.available:
                 item.quantity = item.available
             if item.quantity <= 0:
@@ -95,6 +95,7 @@ class CartState(AuthState):
                     quantity=1,
                     available=product.stock,
                     line_total=round(product.price, 2),
+                    image_url=product.image_url,
                 )
             )
         else:
@@ -102,6 +103,7 @@ class CartState(AuthState):
             existing.name = product.name
             existing.price = product.price
             existing.available = product.stock
+            existing.image_url = product.image_url
             existing.line_total = round(existing.price * existing.quantity, 2)
         return rx.toast.success(f"Added {product.name} to cart.")
 
@@ -148,14 +150,9 @@ class CartState(AuthState):
 
         self.cart = []
         self.refresh_catalogue()
-        self.last_order_summary = (
+        summary = (
             f"{message} {order.item_count} item(s) — total PHP {order.total:,.2f}"
             if order is not None
             else message
         )
-        return rx.toast.success(self.last_order_summary)
-
-    @rx.event
-    def dismiss_confirmation(self):
-        """Hide the checkout confirmation banner."""
-        self.last_order_summary = ""
+        return rx.toast.success(summary, position="top-right", duration=5000)

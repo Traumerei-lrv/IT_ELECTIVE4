@@ -55,6 +55,7 @@ class Product:
     price: float = 0.0
     stock: int = 0
     archived: bool = False
+    image_url: str = ""
     # "Auto" means derive the tag from the stock thresholds.
     manual_status: str = STATUS_AUTO
     # Derived tag, recomputed on every write so the frontend can read it.
@@ -72,6 +73,7 @@ class CartItem:
     quantity: int = 0
     available: int = 0
     line_total: float = 0.0
+    image_url: str = ""
 
 
 @dataclasses.dataclass

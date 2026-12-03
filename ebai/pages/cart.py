@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from ..components.common import product_image
 from ..components.navbar import page_shell
 from ..models import CartItem
 from ..state.cart import CartState
@@ -13,16 +14,28 @@ def cart_row(item: CartItem) -> rx.Component:
     """One line of the cart table."""
     return rx.table.row(
         rx.table.cell(
-            rx.vstack(
-                rx.text(item.name, weight="medium"),
-                rx.text(
-                    item.available.to_string(),
-                    " available",
-                    size="1",
-                    color_scheme="gray",
+            rx.hstack(
+                product_image(
+                    item.image_url,
+                    item.name,
+                    width="44px",
+                    height="44px",
+                    radius="8px",
+                    icon_size=18,
                 ),
-                spacing="0",
-                align="start",
+                rx.vstack(
+                    rx.text(item.name, weight="medium"),
+                    rx.text(
+                        item.available.to_string(),
+                        " available",
+                        size="1",
+                        color_scheme="gray",
+                    ),
+                    spacing="0",
+                    align="start",
+                ),
+                align="center",
+                spacing="3",
             )
         ),
         rx.table.cell(rx.text("PHP ", item.price.to_string(), size="2")),
@@ -93,15 +106,6 @@ def cart_page() -> rx.Component:
             align="center",
             spacing="3",
             wrap="wrap",
-        ),
-        rx.cond(
-            CartState.last_order_summary != "",
-            rx.callout(
-                CartState.last_order_summary,
-                icon="circle_check",
-                color_scheme="green",
-                width="100%",
-            ),
         ),
         rx.cond(
             CartState.cart_is_empty,
