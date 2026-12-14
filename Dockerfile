@@ -2,7 +2,9 @@
 # Stage 1 compiles and bundles the static frontend during `docker build`.
 # Stage 2 runs ONLY the lightweight Python ASGI server on `$PORT` (single-port).
 
-FROM python:3.12-slim AS builder
+FROM node:24-bookworm-slim AS node_base
+
+FROM python:3.12-slim-bookworm AS builder
 
 WORKDIR /app
 
@@ -11,7 +13,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     REFLEX_TELEMETRY_ENABLED=false
 
-# Reflex uses curl + unzip to fetch its pinned Node/Bun frontend toolchain.
+# Provide Node.js (>= 22.22.0) and npm in /opt/node (builder stage only, keeping runtime slim).
+COPY --from=node_base /usr/local/bin/node /opt/node/bin/node
+COPY --from=node_base /usr/local/lib/node_modules /opt/node/lib/node_modules
+RUN ln -s /opt/node/lib/node_modules/npm/bin/npm-cli.js /opt/node/bin/npm \
+    && ln -s /opt/node/lib/node_modules/npm/bin/npx-cli.js /opt/node/bin/npx
+ENV PATH="/opt/node/bin:$PATH"
+RUN node -v && npm -v
+
+# Reflex uses curl + unzip when bootstrapping frontend utilities.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
@@ -22,17 +32,17 @@ COPY requirements.txt ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY rxconfig.py ./
-COPY reflex.lock ./reflex.lock
 COPY assets ./assets
 COPY ebai ./ebai
 
-# Pre-build the production static frontend so container startup skips Vite/npm.
+# Pre-build the production static frontend natively on Linux so Rollup & Tailwind v4
+# resolve native Linux binaries cleanly, and container startup skips Vite/npm.
 RUN reflex init && reflex export --frontend-only --no-zip
 
 # ---------------------------------------------------------------------------
 # Stage 2: Minimal runtime image (no Node/Bun/node_modules, low RAM footprint)
 # ---------------------------------------------------------------------------
-FROM python:3.12-slim AS runtime
+FROM python:3.12-slim-bookworm AS runtime
 
 WORKDIR /app
 

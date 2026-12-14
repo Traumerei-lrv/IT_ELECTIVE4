@@ -2,6 +2,7 @@
 .gitignore
 .web/
 .states/
+reflex.lock/
 venv/
 .venv/
 __pycache__/
