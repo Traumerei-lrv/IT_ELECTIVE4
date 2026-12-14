@@ -1,4 +1,4 @@
-"""Public landing page — clean single-screen editorial hero for Ebai."""
+"""Public landing page — responsive single-screen editorial hero for Ebai."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ def _public_header() -> rx.Component:
     """Minimalist top bar with logo, theme toggle, and Sign In action."""
     return rx.hstack(
         rx.link(
-            ebai_logo(height="32px"),
+            ebai_logo(height="30px"),
             href="/",
             underline="none",
         ),
@@ -44,14 +44,14 @@ def _public_header() -> rx.Component:
                     underline="none",
                 ),
             ),
-            spacing="3",
+            spacing="2",
             align="center",
         ),
         width="100%",
         max_width="1240px",
         margin="0 auto",
-        padding_x=["1.25rem", "2rem", "3rem"],
-        height="80px",
+        padding_x=["1rem", "2rem", "3rem"],
+        height=["68px", "76px", "80px"],
         align="center",
     )
 
@@ -64,7 +64,7 @@ def _hero_section() -> rx.Component:
                 rx.vstack(
                     rx.heading(
                         "INVENTORY",
-                        font_size=["2.5rem", "3.1rem", "3.4rem"],
+                        font_size=["2.1rem", "2.85rem", "3.4rem"],
                         line_height="1.06",
                         letter_spacing="-0.015em",
                         weight="bold",
@@ -72,7 +72,7 @@ def _hero_section() -> rx.Component:
                     ),
                     rx.heading(
                         "MANAGEMENT",
-                        font_size=["2.5rem", "3.1rem", "3.4rem"],
+                        font_size=["2.1rem", "2.85rem", "3.4rem"],
                         line_height="1.06",
                         letter_spacing="-0.015em",
                         weight="bold",
@@ -82,10 +82,10 @@ def _hero_section() -> rx.Component:
                     align="start",
                 ),
                 rx.text(
-                    "Organize warehouse stock, monitor Low Stock & Overstock alerts "
+                    "Organize warehouse stock, monitor Low Stock & Overstock analytics "
                     "in real time, and sync every customer storefront checkout "
-                    "automatically.",
-                    size="4",
+                    "automatically across devices.",
+                    size=rx.breakpoints(initial="3", sm="4"),
                     line_height="1.7",
                     color="var(--gray-11)",
                     max_width="460px",
@@ -97,9 +97,9 @@ def _hero_section() -> rx.Component:
                             rx.button(
                                 "OPEN WORKSPACE",
                                 rx.icon("arrow-right", size=16),
-                                size="4",
+                                size=rx.breakpoints(initial="3", sm="4"),
                                 letter_spacing="0.06em",
-                                padding_x="2rem",
+                                padding_x=["1.5rem", "2rem"],
                                 cursor="pointer",
                                 box_shadow="0 8px 22px rgba(0, 144, 255, 0.24)",
                             ),
@@ -110,9 +110,9 @@ def _hero_section() -> rx.Component:
                             rx.button(
                                 "GET STARTED",
                                 rx.icon("arrow-right", size=16),
-                                size="4",
+                                size=rx.breakpoints(initial="3", sm="4"),
                                 letter_spacing="0.06em",
-                                padding_x="2rem",
+                                padding_x=["1.5rem", "2rem"],
                                 cursor="pointer",
                                 box_shadow="0 8px 22px rgba(0, 144, 255, 0.24)",
                             ),
@@ -132,11 +132,11 @@ def _hero_section() -> rx.Component:
                         src="/ebai-hero-illustration.png",
                         alt="Ebai Inventory Management Illustration",
                         width="100%",
-                        max_width="600px",
+                        max_width=["360px", "480px", "600px"],
                         height="auto",
                         display="block",
                     ),
-                    padding=rx.color_mode_cond(light="0", dark="1.5rem"),
+                    padding=rx.color_mode_cond(light="0", dark="1.25rem"),
                     border_radius="24px",
                     background=rx.color_mode_cond(
                         light="transparent",
@@ -150,12 +150,12 @@ def _hero_section() -> rx.Component:
                 width="100%",
             ),
             columns=rx.breakpoints(initial="1", lg="2"),
-            spacing="8",
+            spacing=rx.breakpoints(initial="6", lg="8"),
             align="center",
             width="100%",
             max_width="1240px",
-            padding_x=["1.25rem", "2rem", "3rem"],
-            padding_bottom="2.5rem",
+            padding_x=["1rem", "2rem", "3rem"],
+            padding_y=["1.25rem", "2rem"],
         ),
         width="100%",
         flex="1",

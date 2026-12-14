@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ebai-inventory
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /ping
+    envVars:
+      - key: GRANIAN_WORKERS
+        value: "1"
+      - key: EBAI_DB_PATH
+        value: /app/data/ebai.db
+      - key: REFLEX_TELEMETRY_ENABLED
+        value: "false"

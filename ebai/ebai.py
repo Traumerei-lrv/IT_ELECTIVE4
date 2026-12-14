@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from .pages.admin_analytics import admin_analytics_page
 from .pages.admin_inventory import admin_inventory_page
 from .pages.admin_orders import admin_orders_page
 from .pages.cart import cart_page
@@ -35,6 +36,12 @@ app.add_page(
     admin_inventory_page,
     route="/admin",
     title="Ebai - Inventory",
+    on_load=InventoryState.load_admin,
+)
+app.add_page(
+    admin_analytics_page,
+    route="/admin/analytics",
+    title="Ebai - Analytics",
     on_load=InventoryState.load_admin,
 )
 app.add_page(

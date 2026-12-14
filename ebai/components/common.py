@@ -14,25 +14,44 @@ def status_badge(product: Product) -> rx.Component:
         color_scheme=product.status_color,
         variant="soft",
         radius="full",
+        white_space="nowrap",
     )
 
 
 def stat_card(label: str, value, icon: str, color: str) -> rx.Component:
-    """One summary tile on the Admin dashboard."""
+    """One responsive KPI tile on Admin dashboards."""
     return rx.card(
         rx.hstack(
-            rx.icon(icon, size=20, color="var(--" + color + "-9)"),
+            rx.center(
+                rx.icon(icon, size=18, color=f"var(--{color}-10)"),
+                width="38px",
+                height="38px",
+                border_radius="10px",
+                background=f"var(--{color}-3)",
+                flex_shrink="0",
+            ),
             rx.vstack(
-                rx.text(label, size="1", color_scheme="gray"),
-                rx.heading(value, size="6"),
+                rx.text(label, size="1", color_scheme="gray", trim="normal"),
+                rx.heading(
+                    value,
+                    size=rx.breakpoints(initial="4", sm="5"),
+                    trim="normal",
+                    overflow="hidden",
+                    text_overflow="ellipsis",
+                    white_space="nowrap",
+                    width="100%",
+                ),
                 spacing="0",
                 align="start",
+                min_width="0",
+                flex="1",
             ),
             align="center",
             spacing="3",
+            width="100%",
         ),
-        flex="1",
-        min_width="150px",
+        width="100%",
+        padding=["0.75rem", "1rem"],
     )
 
 

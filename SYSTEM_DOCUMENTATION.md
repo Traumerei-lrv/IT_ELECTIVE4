@@ -8,8 +8,8 @@ A complete guide explaining how the **Ebai Inventory Management & Storefront Web
 
 **Ebai** is a full-stack, multi-role web application built with **Python Reflex (`0.11.0`)**, **Radix Themes**, and **SQLite**. It connects two separate user roles to a single shared inventory database:
 
-- **Admin (`/admin`, `/admin/orders`)** — Manages the product catalog (Create, Read, Update, Archive, Delete), uploads product photos, tracks stock health via automatic or manual tags (`Low Stock`, `Overstock`, `In Stock`, `Out of Stock`), and monitors incoming checkout order logs.
-- **User (`/store`, `/cart`)** — Browses active (non-archived) inventory with product photos and live stock counts, manages a stock-validated shopping cart, and places orders that immediately deduct stock from the shared inventory.
+- **Admin (`/admin`, `/admin/analytics`, `/admin/orders`)** — Manages the product catalog (Create, Read, Update, Archive, Delete), uploads product photos, tracks stock health via automatic or manual tags (`Low Stock`, `Overstock`, `In Stock`, `Out of Stock`), inspects live `rx.recharts` data visualizations, and monitors incoming checkout order logs in real time without manual refresh.
+- **User (`/store`, `/cart`)** — Browses active (non-archived) inventory with product photos, debounced search, category filters, and live stock counts, manages an immutably synced, stock-validated shopping cart, and places orders that immediately deduct stock and broadcast updates to all connected sessions.
 
 ---
 
@@ -158,13 +158,24 @@ sequenceDiagram
         CartState-->>User: Update cart & navbar badge count
     end
     User->>CartState: Click Checkout
-    CartState->>DB: BEGIN IMMEDIATE transaction
+    CartState->>DB: BEGIN IMMEDIATE transaction + bump revision
     DB->>DB: Re-verify stock, deduct stock, insert order & order_items, COMMIT
     DB-->>CartState: Order confirmation
+    CartState->>StoreSync: sync_from_db(force=True) on rx.SharedState ("ebai-store")
+    StoreSync-->>Admin: Instant WebSocket delta (stock, KPIs, charts & order log — NO refresh!)
+    StoreSync-->>User: Instant WebSocket delta (updated storefront stock)
     CartState-->>User: Clear cart + top-right rx.toast.success
-    Admin->>DB: Refresh / Navigate (Inventory or Orders)
-    DB-->>Admin: Updated stock counts, KPI tiles & newest order row
 ```
+
+### F. Real-Time Sync, Data Visualizations, Performance & Reflex Cloud
+
+- **Real-Time Multi-Session Sync (`ebai/state/store_sync.py`)**: `StoreSyncState(rx.SharedState)` links every connected Admin and User session to the shared `"ebai-store"` token. Whenever any Admin CRUD mutation or User checkout commits to SQLite, `StoreSyncState.sync_from_db(force=True)` reloads via a single-connection `data.snapshot()` and Reflex pushes the minimal delta over WebSocket to every other connected client in real time.
+- **Data Visualizations (`ebai/components/charts.py`, `/admin/analytics`)**: Built natively with `rx.recharts` (`ResponsiveContainer`, `PieChart`, `BarChart`, `AreaChart`) backed by `@rx.var(cache=True)` chart series on `StoreSyncState` — updating live in both light and dark modes.
+- **Performance & State Optimization**:
+  - Flat independent substates (`AuthState`, `InventoryState`, `CartState`) plus shared `StoreSyncState` eliminate duplicated catalogue copies per session.
+  - Explicit `cache=True` on computed vars, uncontrolled `rx.form` submissions on Login and Add/Edit modals (zero typing round-trips), debounced search (`@rx.event(debounce=220)`), immutable cart updates (`self.cart = [...]`), and SQLite WAL mode + query indexes.
+- **Multi-Device Responsiveness**: Adaptive sticky navbar (inline desktop tabs + mobile hamburger menu), desktop tables paired with touch-friendly mobile card views across `/admin`, `/admin/orders`, and `/cart`, responsive modal sizing, and fluid chart grids.
+- **Reflex Cloud Hosting (`cloud.yml`)**: Configured for single-command deployment via `reflex login` and `reflex deploy`.
 
 **Why overselling cannot happen:**
 1. **UI guard**: Storefront disables `Add to Cart` when `stock <= 0`; Cart disables `+` when `quantity >= available`.

@@ -1,0 +1,6 @@
+name: ebai-inventory
+description: "Ebai - Real-Time Inventory Management & Storefront Checkout"
+vmtype: c1m1
+regions:
+  sin: 1
+include_db: true

@@ -1,4 +1,4 @@
-"""Login screen — airy editorial two-column authentication page."""
+"""Login screen — responsive editorial two-column authentication page."""
 
 from __future__ import annotations
 
@@ -9,12 +9,17 @@ from ..state.auth import AuthState
 
 
 def _login_topbar() -> rx.Component:
-    """Clean top header with Back to Home link, centered Ebai logo, and theme toggle."""
+    """Clean top header with Back link, centered Ebai logo, and theme toggle."""
     return rx.hstack(
         rx.link(
             rx.hstack(
                 rx.icon("arrow-left", size=16),
-                rx.text("Back to Home", size="2", weight="medium"),
+                rx.text(
+                    "Back to Home",
+                    size="2",
+                    weight="medium",
+                    display=["none", "inline"],
+                ),
                 align="center",
                 spacing="2",
                 color=rx.color_mode_cond(light="#5B789E", dark="var(--gray-11)"),
@@ -23,16 +28,17 @@ def _login_topbar() -> rx.Component:
             ),
             href="/",
             underline="none",
+            aria_label="Back to Home",
         ),
         rx.spacer(),
-        rx.link(ebai_logo(height="30px"), href="/", underline="none"),
+        rx.link(ebai_logo(height="28px"), href="/", underline="none"),
         rx.spacer(),
         rx.color_mode.button(variant="ghost", size="2"),
         width="100%",
         max_width="1240px",
         margin="0 auto",
-        padding_x=["1.25rem", "2rem", "3rem"],
-        height="76px",
+        padding_x=["1rem", "2rem", "3rem"],
+        height=["64px", "76px"],
         align="center",
     )
 
@@ -66,13 +72,13 @@ def _illustration_panel() -> rx.Component:
 
 
 def _login_form_card() -> rx.Component:
-    """Spacious, clean Sign-In card aligned with Option A."""
+    """Spacious, uncontrolled Sign-In card (zero WebSocket round-trips while typing)."""
     return rx.card(
         rx.form(
             rx.vstack(
                 rx.heading(
                     "Sign in to Ebai",
-                    size="7",
+                    size=rx.breakpoints(initial="6", sm="7"),
                     color=rx.color_mode_cond(light="#0E274D", dark="#F8FAFC"),
                 ),
                 rx.vstack(
@@ -81,8 +87,8 @@ def _login_form_card() -> rx.Component:
                         rx.input.slot(rx.icon("user", size=16, color="var(--gray-9)")),
                         placeholder="Enter username",
                         name="username",
-                        value=AuthState.form_username,
-                        on_change=AuthState.set_form_username,
+                        required=True,
+                        auto_complete="username",
                         width="100%",
                         size="3",
                     ),
@@ -97,8 +103,8 @@ def _login_form_card() -> rx.Component:
                         placeholder="Enter password",
                         name="password",
                         type="password",
-                        value=AuthState.form_password,
-                        on_change=AuthState.set_form_password,
+                        required=True,
+                        auto_complete="current-password",
                         width="100%",
                         size="3",
                     ),
@@ -132,11 +138,12 @@ def _login_form_card() -> rx.Component:
                 width="100%",
             ),
             on_submit=AuthState.submit_login,
+            reset_on_submit=False,
             width="100%",
         ),
         width="100%",
         max_width="440px",
-        padding=["1.75rem", "2.25rem"],
+        padding=["1.5rem", "2.25rem"],
         border_radius="16px",
         box_shadow=rx.color_mode_cond(
             light="0 18px 46px rgba(14, 39, 77, 0.06)",
@@ -154,12 +161,12 @@ def login_page() -> rx.Component:
                 _illustration_panel(),
                 rx.center(_login_form_card(), width="100%"),
                 columns=rx.breakpoints(initial="1", md="2"),
-                spacing="9",
+                spacing=rx.breakpoints(initial="6", md="9"),
                 align="center",
                 width="100%",
                 max_width="1120px",
-                padding_x=["1.25rem", "2rem", "3rem"],
-                padding_bottom="3rem",
+                padding_x=["1rem", "2rem", "3rem"],
+                padding_bottom="2.5rem",
             ),
             width="100%",
             flex="1",

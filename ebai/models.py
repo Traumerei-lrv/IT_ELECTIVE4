@@ -27,13 +27,35 @@ OVERSTOCK_THRESHOLD: int = 100
 # Options for the Admin's status dropdown.
 STATUS_OPTIONS: list[str] = [STATUS_AUTO, STATUS_LOW, STATUS_OVER]
 
-# Badge colour per tag.
+# Options for Admin inventory status filtering.
+STATUS_FILTER_OPTIONS: list[str] = [
+    "All",
+    STATUS_NORMAL,
+    STATUS_LOW,
+    STATUS_OVER,
+    STATUS_OUT,
+]
+
+# Radix badge colour per tag.
 STATUS_COLORS: dict[str, str] = {
     STATUS_OUT: "red",
     STATUS_LOW: "orange",
     STATUS_NORMAL: "green",
     STATUS_OVER: "purple",
 }
+
+# Recharts hex colour per tag (accessible in both light & dark themes).
+STATUS_CHART_COLORS: dict[str, str] = {
+    STATUS_NORMAL: "#10b981",
+    STATUS_LOW: "#f59e0b",
+    STATUS_OVER: "#8b5cf6",
+    STATUS_OUT: "#ef4444",
+}
+
+
+def format_currency(amount: float) -> str:
+    """Format a monetary amount with thousands separators and two decimals."""
+    return f"{amount:,.2f}"
 
 
 @dataclasses.dataclass
@@ -53,6 +75,7 @@ class Product:
     name: str = ""
     category: str = ""
     price: float = 0.0
+    price_display: str = "0.00"
     stock: int = 0
     archived: bool = False
     image_url: str = ""
@@ -70,9 +93,11 @@ class CartItem:
     product_id: int = 0
     name: str = ""
     price: float = 0.0
+    price_display: str = "0.00"
     quantity: int = 0
     available: int = 0
     line_total: float = 0.0
+    line_total_display: str = "0.00"
     image_url: str = ""
 
 
@@ -85,7 +110,19 @@ class Order:
     placed_at: str = ""
     item_count: int = 0
     total: float = 0.0
+    total_display: str = "0.00"
     summary: str = ""
+
+
+@dataclasses.dataclass
+class ProductSales:
+    """Aggregated sales metrics per product for analytics charts."""
+
+    product_id: int = 0
+    product_name: str = ""
+    units_sold: int = 0
+    revenue: float = 0.0
+    revenue_display: str = "0.00"
 
 
 def resolve_status(stock: int, manual_status: str) -> str:
@@ -102,7 +139,8 @@ def resolve_status(stock: int, manual_status: str) -> str:
 
 
 def apply_status(product: Product) -> Product:
-    """Refresh a product's derived status fields in place."""
+    """Refresh a product's derived status and formatted price in place."""
     product.status = resolve_status(product.stock, product.manual_status)
     product.status_color = STATUS_COLORS.get(product.status, "gray")
+    product.price_display = format_currency(product.price)
     return product
